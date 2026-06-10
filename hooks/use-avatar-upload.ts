@@ -64,28 +64,35 @@ export const useAvatarUpload = (): UseAvatarUploadReturn => {
 
         setProgress(50)
 
-        // Create FormData
-        const formData = new FormData()
-        formData.append('avatar', compressedFile)
-        formData.append('userId', user.id)
+        // Import api dynamically to avoid circular dependency
+        const { api } = await import('@/lib/api')
 
         setProgress(60)
 
-        // Upload to API
-        const response = await fetch('/api/user/avatar', {
-          method: 'POST',
-          body: formData,
-        })
+        let avatarUrl: string
 
-        if (!response.ok) {
-          const errorData = await response.json()
-          throw new Error(errorData.error || 'Upload failed')
+        try {
+          const response = await api.auth.uploadAvatar(compressedFile)
+          avatarUrl = response.avatarUrl
+        } catch (backendError) {
+          const formData = new FormData()
+          formData.append('avatar', compressedFile)
+          formData.append('userId', user.id || user._id)
+
+          const response = await fetch('/api/user/avatar', {
+            method: 'POST',
+            body: formData,
+          })
+
+          const data = await response.json()
+          if (!response.ok || !data.success) {
+            throw new Error(data.error || data.message || 'Upload failed')
+          }
+
+          avatarUrl = data.avatarUrl
         }
 
         setProgress(90)
-
-        const data = await response.json()
-        const avatarUrl = data.avatarUrl
 
         setProgress(100)
         setUploading(false)
@@ -116,20 +123,24 @@ export const useAvatarUpload = (): UseAvatarUploadReturn => {
       setError(null)
 
       try {
-        const response = await fetch('/api/user/avatar', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            userId: user.id,
-            presetAvatar: avatarUrl,
-          }),
-        })
+        try {
+          const { api } = await import('@/lib/api')
+          const response = await api.auth.updateProfile({ avatar: avatarUrl })
 
-        if (!response.ok) {
-          const errorData = await response.json()
-          throw new Error(errorData.error || 'Failed to update avatar')
+          if (!response.success) {
+            throw new Error('Failed to update avatar')
+          }
+        } catch (backendError) {
+          const response = await fetch('/api/user/avatar', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ userId: user.id || user._id, presetAvatar: avatarUrl }),
+          })
+
+          const data = await response.json()
+          if (!response.ok || !data.success) {
+            throw new Error(data.error || data.message || 'Failed to update avatar')
+          }
         }
 
         setUploading(false)

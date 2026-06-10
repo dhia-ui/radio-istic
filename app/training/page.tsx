@@ -1,8 +1,10 @@
 import DashboardPageLayout from "@/components/dashboard/layout"
-import { GraduationCap, Award, Clock, Users } from "lucide-react"
+import { GraduationCap, Award, Clock, Users, Instagram, Play } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
+
+const publicImage = (time: string) => `/Capture%20d%27%C3%A9cran%202026-06-10%20${time}.png`
 
 const trainingModules = [
   {
@@ -45,6 +47,24 @@ const trainingModules = [
     progress: 0,
   },
   {
+    id: "3b",
+    title: "Adobe After Effects - Motion Design",
+    description: "Animez vos visuels, teasers et reels avec After Effects et les bases du compositing",
+    duration: "8 heures",
+    sessions: 4,
+    enrolled: 22,
+    maxEnrolled: 25,
+    level: "IntermÃ©diaire",
+    instructor: "Iyed Jbeli",
+    image: publicImage("161119"),
+    gallery: [publicImage("161119"), publicImage("161138")],
+    instagramUrls: [
+      "https://www.instagram.com/reel/DYCVtUNsnAK/",
+      "https://www.instagram.com/reel/DXul0juDO7f/",
+    ],
+    progress: 0,
+  },
+  {
     id: "4",
     title: "Graphic Design Fundamentals",
     description: "Les principes fondamentaux du design graphique et de la composition",
@@ -54,7 +74,7 @@ const trainingModules = [
     maxEnrolled: 35,
     level: "Débutant",
     instructor: "Équipe Média",
-    image: "/placeholder.svg?height=300&width=400",
+    image: "/illustrator-vector-design.jpg",
     progress: 0,
   },
   {
@@ -67,7 +87,7 @@ const trainingModules = [
     maxEnrolled: 20,
     level: "Débutant",
     instructor: "Équipe Radio",
-    image: "/placeholder.svg?height=300&width=400",
+    image: "/podcast-microphone-neon.jpg",
     progress: 0,
   },
   {
@@ -80,7 +100,7 @@ const trainingModules = [
     maxEnrolled: 30,
     level: "Débutant",
     instructor: "Équipe Média",
-    image: "/placeholder.svg?height=300&width=400",
+    image: "/student-life-vlog.jpg",
     progress: 0,
   },
 ]
@@ -89,6 +109,30 @@ const levelColors: Record<string, string> = {
   Débutant: "bg-neon-lime/20 text-neon-lime border-neon-lime/30",
   Intermédiaire: "bg-electric-blue/20 text-electric-blue border-electric-blue/30",
   Avancé: "bg-signal-orange/20 text-signal-orange border-signal-orange/30",
+}
+
+function InstagramReelEmbed({ url, title }: { url: string; title: string }) {
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group block rounded-lg border border-border bg-background/80 overflow-hidden hover:border-neon-lime/60 transition-colors"
+      aria-label={title}
+    >
+      <div className="flex items-center gap-3 p-3">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-gradient-to-br from-purple-500 via-pink-500 to-orange-400">
+          <Instagram className="h-5 w-5 text-white" />
+        </div>
+        <div className="min-w-0">
+          <p className="text-sm font-semibold leading-tight group-hover:text-neon-lime transition-colors">
+            Reel Instagram
+          </p>
+          <p className="text-xs text-muted-foreground truncate">Voir la video de formation</p>
+        </div>
+      </div>
+    </a>
+  )
 }
 
 export default function TrainingPage() {
@@ -163,7 +207,33 @@ export default function TrainingPage() {
                 </div>
               ) : null}
 
+              {"gallery" in module && module.gallery ? (
+                <div className="grid grid-cols-2 gap-2 mb-4">
+                  {module.gallery.map((photo) => (
+                    <img
+                      key={photo}
+                      src={photo}
+                      alt={module.title}
+                      className="h-24 w-full rounded-lg object-cover border border-border"
+                    />
+                  ))}
+                </div>
+              ) : null}
+
+              {"instagramUrls" in module && module.instagramUrls ? (
+                <div className="grid grid-cols-1 gap-2 mb-4">
+                  {module.instagramUrls.map((url, index) => (
+                    <InstagramReelEmbed
+                      key={url}
+                      url={url}
+                      title={`${module.title} Reel ${index + 1}`}
+                    />
+                  ))}
+                </div>
+              ) : null}
+
               <Button className="w-full bg-neon-lime text-background hover:bg-neon-lime/90">
+                {"instagramUrls" in module && module.instagramUrls ? <Play className="h-4 w-4 mr-2" /> : null}
                 {module.progress > 0 ? "Continuer" : "S'inscrire"}
               </Button>
             </div>
